@@ -1,0 +1,22 @@
+services:
+  eventos-front:
+    build: .
+    container_name: eventosvivos-front
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      # Dominio para el frontend (usando eventosvivos.cephasco.com por el contexto)
+      - "traefik.http.routers.eventos-front.rule=Host(`eventosvivos.cephasco.com`)"
+      - "traefik.http.routers.eventos-front.entrypoints=websecure"
+      - "traefik.http.routers.eventos-front.tls=true"
+      # Resolver de certificados que usa Traefik (confirmado por ti)
+      - "traefik.http.routers.eventos-front.tls.certresolver=mytlschallenge"
+      - "traefik.http.services.eventos-front.loadbalancer.server.port=80"
+      - "traefik.docker.network=root_default"
+      
+    networks:
+      - root_default
+
+networks:
+  root_default:
+    external: true
