@@ -1,0 +1,265 @@
+<div class="flex-1 flex flex-col h-full bg-surface-bright relative">
+    <!-- Header -->
+    <div class="px-margin-desktop py-xl border-b border-outline-variant bg-surface sticky top-0 z-10">
+        <div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-md">
+            <div>
+                <h1 class="text-display-sm font-display-sm text-on-surface mb-xs tracking-tight">Reservaciones</h1>
+                <p class="text-body-lg font-body-lg text-on-surface-variant">Gestiona las reservas de entradas a eventos y aprueba sus pagos.</p>
+            </div>
+            <div class="flex flex-col md:flex-row gap-sm w-full md:w-auto items-center">
+                <div class="relative w-full md:w-64">
+                    <span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span>
+                    <input type="text" [(ngModel)]="searchEmailTerm" (ngModelChange)="onSearchEmail()"
+                        class="w-full pl-xl pr-sm py-sm bg-surface-container-low border border-outline-variant rounded-full text-body-md font-body-md focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all"
+                        placeholder="Buscar por correo..." />
+                </div>
+                <button (click)="openCreateModal()"
+                    class="w-full md:w-auto px-xl py-sm bg-primary text-on-primary rounded-full hover:bg-primary/90 font-label-lg font-semibold tracking-wide transition-all active:scale-95 shadow-md flex items-center justify-center gap-xs">
+                    <span class="material-symbols-outlined text-[20px]">add</span>
+                    Nueva Reserva
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 p-margin-desktop overflow-y-auto">
+        <div class="max-w-6xl mx-auto">
+            <!-- Loading State -->
+            @if(isLoading()) {
+                <div class="flex flex-col items-center justify-center py-24 text-on-surface-variant">
+                    <span class="material-symbols-outlined text-[48px] animate-spin text-primary mb-md">progress_activity</span>
+                    <p class="text-title-md font-title-md">Cargando reservaciones...</p>
+                </div>
+            }
+
+            <!-- Empty State -->
+            @if(!isLoading() && bookings().length === 0) {
+                <div class="flex flex-col items-center justify-center py-24 text-on-surface-variant bg-surface-container-lowest rounded-2xl border border-dashed border-outline">
+                    <span class="material-symbols-outlined text-[48px] text-outline mb-md">book_online</span>
+                    <p class="text-title-md font-title-md text-on-surface">Aún no hay reservaciones</p>
+                    <p class="text-body-md font-body-md mt-xs text-center max-w-sm">Haz clic en "Nueva Reserva" para crear la primera reservación de entradas.</p>
+                </div>
+            }
+
+            <!-- Table of Bookings -->
+            @if(!isLoading() && bookings().length > 0) {
+                <div class="bg-surface-container-lowest rounded-2xl border border-outline-variant shadow-[0_1px_3px_rgba(0,0,0,0.05)] overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-surface-container-low border-b border-outline-variant text-label-md font-label-md text-on-surface-variant uppercase tracking-wider">
+                                    <th class="p-md font-semibold">Código</th>
+                                    <th class="p-md font-semibold">Evento</th>
+                                    <th class="p-md font-semibold">Comprador</th>
+                                    <th class="p-md font-semibold text-center">Entradas</th>
+                                    <th class="p-md font-semibold">Estado</th>
+                                    <th class="p-md font-semibold text-right">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-body-md font-body-md text-on-surface">
+                                @for (booking of bookings(); track booking.id) {
+                                    <tr class="border-b border-outline-variant hover:bg-surface-container-lowest transition-colors group">
+                                        <td class="p-md font-bold text-primary">{{ booking.reservationCode || booking.bookingCode || '---' }}</td>
+                                        <td class="p-md max-w-[200px] truncate" [title]="getEventTitle(booking.eventId)">{{ getEventTitle(booking.eventId) }}</td>
+                                        <td class="p-md">
+                                            <div>{{ booking.buyerName | titlecase }}</div>
+                                            <div class="text-body-sm text-on-surface-variant">{{ booking.buyerEmail }}</div>
+                                        </td>
+                                        <td class="p-md text-center font-semibold text-on-surface-variant">{{ booking.quantity ?? booking.numberOfTickets }}</td>
+                                        <td class="p-md">
+                                            <span class="px-xs py-[2px] rounded text-label-sm font-label-sm font-bold uppercase"
+                                                [ngClass]="{
+                                                    'bg-secondary-container text-on-secondary-container': booking.status === 'Pendiente_Pago' || booking.status === 'PendientePago',
+                                                    'bg-primary/10 text-primary': booking.status === 'Confirmada',
+                                                    'bg-error/10 text-error': booking.status === 'Cancelada'
+                                                }">
+                                                {{ (booking.status === 'Pendiente_Pago' || booking.status === 'PendientePago') ? 'Pendiente' : booking.status }}
+                                            </span>
+                                        </td>
+                                        <td class="p-md text-right">
+                                            <div class="flex justify-end gap-sm opacity-100 md:opacity-0 md:group-hover:opacity-100 transition-opacity">
+                                                @if(booking.status === 'Pendiente_Pago' || booking.status === 'PendientePago') {
+                                                    <button (click)="confirmBooking(booking.id)" [disabled]="isActionLoading()"
+                                                        title="Confirmar Pago"
+                                                        class="w-8 h-8 rounded-full bg-primary/10 text-primary hover:bg-primary hover:text-on-primary flex items-center justify-center transition-colors disabled:opacity-50">
+                                                        <span class="material-symbols-outlined text-[18px]">payments</span>
+                                                    </button>
+                                                }
+                                                @if(booking.status === 'Pendiente_Pago' || booking.status === 'PendientePago' || booking.status === 'Confirmada') {
+                                                    <button (click)="cancelBooking(booking.id)" [disabled]="isActionLoading()"
+                                                        title="Cancelar Reserva"
+                                                        class="w-8 h-8 rounded-full bg-error/10 text-error hover:bg-error hover:text-on-error flex items-center justify-center transition-colors disabled:opacity-50">
+                                                        <span class="material-symbols-outlined text-[18px]">cancel</span>
+                                                    </button>
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <!-- Load More Button -->
+                <div class="mt-md flex justify-center pb-xl">
+                    <button (click)="loadMoreBookings()" [disabled]="isLoading()"
+                        class="px-xl py-sm border border-outline-variant rounded-full font-label-lg font-semibold text-primary hover:bg-primary/5 transition-colors flex items-center gap-2">
+                        @if(isLoading()) {
+                            <span class="material-symbols-outlined animate-spin text-[18px]">progress_activity</span>
+                        } @else {
+                            <span class="material-symbols-outlined text-[18px]">expand_more</span>
+                        }
+                        Cargar más
+                    </button>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Create Booking Modal -->
+@if(isModalOpen()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+        <div class="bg-surface rounded-2xl shadow-xl w-full max-w-lg flex flex-col border border-outline-variant overflow-hidden">
+            <!-- Modal Header -->
+            <div class="p-md border-b border-outline-variant flex justify-between items-center bg-surface-container-lowest">
+                <h3 class="text-title-lg font-title-lg text-on-surface">Nueva Reserva</h3>
+                <button (click)="closeCreateModal()" class="w-8 h-8 rounded-full hover:bg-surface-variant flex items-center justify-center text-on-surface-variant transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            
+            <!-- Modal Body -->
+            <div class="p-xl flex flex-col gap-lg bg-surface-container-lowest overflow-y-auto">
+                
+                <!-- Event Selection -->
+                <div>
+                    <label class="block text-label-md font-label-md text-on-surface-variant mb-xs">Evento</label>
+                    <button (click)="openEventSelector()"
+                        class="w-full bg-surface-container-low border border-outline-variant text-on-surface text-body-lg font-body-lg rounded-lg pl-md pr-xl py-md text-left focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all relative">
+                        {{ selectedEventTitle() || 'Seleccionar un evento...' }}
+                        <span class="material-symbols-outlined absolute right-md top-1/2 -translate-y-1/2 text-on-surface-variant pointer-events-none">
+                            search
+                        </span>
+                    </button>
+                </div>
+
+                <!-- Quantity -->
+                <div>
+                    <label class="block text-label-md font-label-md text-on-surface-variant mb-xs">Cantidad de Entradas</label>
+                    <input type="number" min="1" [(ngModel)]="newBooking().numberOfTickets"
+                        class="w-full bg-surface-container-low border border-outline-variant text-on-surface text-body-lg font-body-lg rounded-lg px-md py-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all">
+                </div>
+
+                <!-- Buyer Name -->
+                <div>
+                    <label class="block text-label-md font-label-md text-on-surface-variant mb-xs">Nombre del Comprador</label>
+                    <input type="text" [(ngModel)]="newBooking().buyerName" placeholder="Ej. Juan Pérez"
+                        class="w-full bg-surface-container-low border border-outline-variant text-on-surface text-body-lg font-body-lg rounded-lg px-md py-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all">
+                </div>
+
+                <!-- Buyer Email -->
+                <div>
+                    <label class="block text-label-md font-label-md text-on-surface-variant mb-xs">Correo Electrónico</label>
+                    <input type="email" [(ngModel)]="newBooking().buyerEmail" placeholder="Ej. juan@correo.com"
+                        class="w-full bg-surface-container-low border border-outline-variant text-on-surface text-body-lg font-body-lg rounded-lg px-md py-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all">
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-md border-t border-outline-variant bg-surface-container-lowest flex justify-end gap-sm">
+                <button (click)="closeCreateModal()" class="px-xl py-sm rounded-full text-on-surface-variant hover:bg-surface-variant font-label-lg font-semibold transition-colors">
+                    Cancelar
+                </button>
+                <button (click)="createBooking()" [disabled]="isActionLoading()"
+                    class="px-xl py-sm bg-primary text-on-primary rounded-full hover:bg-primary/90 font-label-lg font-semibold transition-colors disabled:opacity-50 flex items-center justify-center">
+                    @if(isActionLoading()) {
+                        <span class="material-symbols-outlined text-[20px] animate-spin mr-1">progress_activity</span>
+                    }
+                    Guardar Reserva
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Event Selector Sub-Modal -->
+@if(isEventModalOpen()) {
+    <div class="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+        <div class="bg-surface rounded-2xl shadow-xl w-full max-w-2xl flex flex-col max-h-[80vh] border border-outline-variant overflow-hidden">
+            <div class="p-md border-b border-outline-variant flex justify-between items-center bg-surface-container-lowest">
+                <h3 class="text-title-lg font-title-lg text-on-surface">Seleccionar Evento</h3>
+                <button (click)="closeEventSelector()" class="w-8 h-8 rounded-full hover:bg-surface-variant flex items-center justify-center text-on-surface-variant transition-colors">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            
+            <div class="p-md bg-surface-container-lowest border-b border-outline-variant">
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+                    <input type="text" [(ngModel)]="searchEventTerm" placeholder="Buscar evento por nombre..." autofocus
+                        class="w-full bg-surface-container-low border border-outline-variant rounded-lg pl-xl pr-md py-sm text-body-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all">
+                </div>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto p-2">
+                @if(filteredEvents().length === 0) {
+                    <div class="py-xl text-center text-on-surface-variant">
+                        <p class="text-title-md">No se encontraron eventos</p>
+                    </div>
+                }
+                <div class="flex flex-col gap-1">
+                    @for (event of filteredEvents(); track event.id) {
+                        <button (click)="selectEvent(event.id)"
+                            class="w-full text-left px-md py-sm rounded-lg hover:bg-surface-container-high transition-colors flex items-center justify-between group"
+                            [ngClass]="{'bg-primary-container text-on-primary-container': event.id === newBooking().eventId}">
+                            <div>
+                                <div class="font-title-md">{{ event.title }}</div>
+                                <div class="text-body-sm opacity-80 flex items-center gap-1 mt-1">
+                                    <span class="material-symbols-outlined text-[12px]">schedule</span> {{ event.startDate | date:'mediumDate' }}
+                                    @if(event.venue) {
+                                        <span class="mx-1">•</span>
+                                        <span class="material-symbols-outlined text-[12px]">location_on</span>
+                                        <span class="truncate max-w-[150px]" [title]="event.venue.name + ', ' + event.venue.city">{{ event.venue.name }}, {{ event.venue.city }}</span>
+                                    }
+                                </div>
+                            </div>
+                            @if(event.id === newBooking().eventId) {
+                                <span class="material-symbols-outlined text-primary">check_circle</span>
+                            }
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Confirmation Modal -->
+@if(isConfirmModalOpen()) {
+    <div class="fixed inset-0 z-[70] flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
+        <div class="bg-surface rounded-2xl shadow-xl w-full max-w-md flex flex-col border border-outline-variant overflow-hidden animate-fade-in-up">
+            <div class="p-xl text-center">
+                <div class="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-md">
+                    <span class="material-symbols-outlined text-[32px] text-primary">info</span>
+                </div>
+                <h3 class="text-title-lg font-title-lg text-on-surface mb-xs">{{ confirmModalTitle() }}</h3>
+                <p class="text-body-md font-body-md text-on-surface-variant">{{ confirmModalMessage() }}</p>
+            </div>
+            <div class="p-md border-t border-outline-variant bg-surface-container-lowest flex justify-end gap-sm">
+                <button (click)="closeConfirmModal()" [disabled]="isActionLoading()"
+                    class="px-xl py-sm rounded-full text-on-surface-variant hover:bg-surface-variant font-label-lg font-semibold transition-colors disabled:opacity-50">
+                    Cancelar
+                </button>
+                <button (click)="executeConfirmAction()" [disabled]="isActionLoading()"
+                    class="px-xl py-sm bg-primary text-on-primary rounded-full hover:bg-primary/90 font-label-lg font-semibold transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
+                    @if(isActionLoading()) {
+                        <span class="material-symbols-outlined text-[18px] animate-spin">progress_activity</span>
+                    }
+                    Confirmar
+                </button>
+            </div>
+        </div>
+    </div>
+}

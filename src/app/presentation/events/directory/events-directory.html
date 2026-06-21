@@ -1,0 +1,157 @@
+<div class="flex-1 overflow-auto p-lg lg:p-margin-desktop h-full relative">
+    <!-- Page Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-md mb-xl">
+        <div>
+            <h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Directorio de Eventos</h2>
+            <p class="font-body-md text-body-md text-on-surface-variant mt-1">Gestiona y monitorea todos tus eventos programados.</p>
+        </div>
+        <div class="flex gap-sm">
+            <button class="flex items-center gap-xs px-md py-sm rounded-lg bg-secondary text-on-secondary hover:bg-secondary/90 transition-colors font-label-md text-label-md shadow-sm" (click)="openCreateModal()">
+                <span class="material-symbols-outlined text-[18px]">add</span>
+                Crear Evento
+            </button>
+            <button (click)="exportToPDF()" class="flex items-center gap-xs px-md py-sm rounded-lg border border-primary text-primary hover:bg-primary/5 transition-colors font-label-md text-label-md hidden sm:flex">
+                <span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
+                Descargar PDF
+            </button>
+        </div>
+    </div>
+    
+    <!-- Filters Section -->
+    <div class="bg-surface rounded-lg border border-outline-variant shadow-sm p-md mb-lg flex flex-col gap-md">
+        
+        <div class="flex flex-wrap items-end gap-md">
+            <!-- Filter: Title Search -->
+            <div class="w-full md:flex-[1] md:min-w-[200px]">
+                <label class="block font-label-md text-label-md text-on-surface-variant mb-xs">Buscar por Título</label>
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-outline pointer-events-none">search</span>
+                    <input [(ngModel)]="filterTitle" (ngModelChange)="onFilterChange()" placeholder="ej. Conferencia Anual..." class="w-full bg-surface border border-outline-variant rounded-lg pl-xl pr-md py-sm text-body-md font-body-md focus:border-secondary focus:ring-1 focus:ring-secondary transition-all" type="text"/>
+                </div>
+            </div>
+            
+            <!-- Filter: Type -->
+            <div class="w-full md:flex-[0.8] md:min-w-[150px]">
+            <label class="block font-label-md text-label-md text-on-surface-variant mb-xs">Tipo de Evento</label>
+            <div class="relative">
+                <select [(ngModel)]="filterType" (ngModelChange)="onFilterChange()" class="w-full appearance-none bg-surface border border-outline-variant rounded-lg px-md py-sm pr-xl text-body-md font-body-md focus:border-secondary focus:ring-1 focus:ring-secondary transition-all cursor-pointer">
+                    <option value="">Todos los Tipos</option>
+                    <option value="1">Conferencia</option>
+                    <option value="2">Taller</option>
+                    <option value="3">Concierto</option>
+                </select>
+                <span class="material-symbols-outlined absolute right-sm top-1/2 -translate-y-1/2 text-outline pointer-events-none">arrow_drop_down</span>
+            </div>
+        </div>
+        
+        <!-- Filter: Date Range -->
+        <div class="w-full md:flex-[1.5] md:min-w-[280px]">
+            <label class="block font-label-md text-label-md text-on-surface-variant mb-xs">Rango de Fechas</label>
+            <div class="flex items-center gap-xs">
+                <div class="relative flex-1">
+                    <input [(ngModel)]="filterStartDate" (ngModelChange)="onFilterChange()" class="w-full bg-surface border border-outline-variant rounded-lg px-md py-sm text-body-md font-body-md focus:border-secondary focus:ring-1 focus:ring-secondary transition-all" type="date"/>
+                </div>
+                <span class="text-on-surface-variant">-</span>
+                <div class="relative flex-1">
+                    <input [(ngModel)]="filterEndDate" (ngModelChange)="onFilterChange()" class="w-full bg-surface border border-outline-variant rounded-lg px-md py-sm text-body-md font-body-md focus:border-secondary focus:ring-1 focus:ring-secondary transition-all" type="date"/>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Filter: Venue -->
+        <div class="w-full md:flex-[1] md:min-w-[150px]">
+            <label class="block font-label-md text-label-md text-on-surface-variant mb-xs">Lugar</label>
+            <div class="relative">
+                <select [(ngModel)]="filterVenueId" (ngModelChange)="onFilterChange()" class="w-full appearance-none bg-surface border border-outline-variant rounded-lg px-md py-sm pr-xl text-body-md font-body-md focus:border-secondary focus:ring-1 focus:ring-secondary transition-all cursor-pointer">
+                    <option value="">Todos los Lugares</option>
+                    <option *ngFor="let venue of venues()" [value]="venue.id">{{ venue.name }}</option>
+                </select>
+                <span class="material-symbols-outlined absolute right-sm top-1/2 -translate-y-1/2 text-outline pointer-events-none">arrow_drop_down</span>
+            </div>
+        </div>
+        
+        <!-- Filter: Status -->
+        <div class="w-full md:flex-[0.8] md:min-w-[150px]">
+            <label class="block font-label-md text-label-md text-on-surface-variant mb-xs">Estado</label>
+            <div class="relative">
+                <select [(ngModel)]="filterStatus" (ngModelChange)="onFilterChange()" class="w-full appearance-none bg-surface border border-outline-variant rounded-lg px-md py-sm pr-xl text-body-md font-body-md focus:border-secondary focus:ring-1 focus:ring-secondary transition-all cursor-pointer">
+                    <option value="">Todos los Estados</option>
+                    <option value="1">Activo</option>
+                    <option value="2">Cancelado</option>
+                    <option value="3">Completado</option>
+                </select>
+                <span class="material-symbols-outlined absolute right-sm top-1/2 -translate-y-1/2 text-outline pointer-events-none">arrow_drop_down</span>
+            </div>
+        </div>
+        
+        </div>
+    </div>
+    
+    <!-- Data Table -->
+    <div class="bg-surface rounded-lg shadow-sm border border-outline-variant overflow-hidden flex flex-col min-h-[400px]">
+        <div class="overflow-x-auto flex-1">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-surface-container-low border-b border-outline-variant">
+                        <th class="py-sm px-md font-label-md text-label-md text-on-surface-variant font-medium">Título del Evento</th>
+                        <th class="py-sm px-md font-label-md text-label-md text-on-surface-variant font-medium">Fecha y Hora</th>
+                        <th class="py-sm px-md font-label-md text-label-md text-on-surface-variant font-medium">Tipo</th>
+                        <th class="py-sm px-md font-label-md text-label-md text-on-surface-variant font-medium">Precio</th>
+                        <th class="py-sm px-md font-label-md text-label-md text-on-surface-variant font-medium">Estado</th>
+                    </tr>
+                </thead>
+                <tbody class="font-body-md text-body-md text-on-surface divide-y divide-outline-variant/50 relative">
+                    <tr *ngIf="isLoading()" class="absolute inset-0 bg-surface/50 backdrop-blur-sm z-10 flex items-center justify-center">
+                        <td colspan="5" class="text-center">
+                            <span class="material-symbols-outlined text-[32px] animate-spin text-primary">progress_activity</span>
+                        </td>
+                    </tr>
+                    <tr *ngFor="let event of events()" class="hover:bg-surface-container-lowest transition-colors group">
+                        <td class="py-md px-md">
+                            <div class="font-medium text-primary">{{ event.title }}</div>
+                            @if (event.venue) {
+                                <div class="text-xs text-on-surface-variant flex items-center gap-1 mt-1" [title]="event.venue.name + ', ' + event.venue.city">
+                                    <span class="material-symbols-outlined text-[12px]">location_on</span>
+                                    <span class="truncate max-w-[150px]">{{ event.venue.name }}, {{ event.venue.city }}</span>
+                                </div>
+                            }
+                        </td>
+                        <td class="py-md px-md">
+                            <div>{{ event.startDate | date:'MMM dd, yyyy' }}</div>
+                            <div class="text-xs text-on-surface-variant">{{ event.startDate | date:'hh:mm a' }}</div>
+                        </td>
+                        <td class="py-md px-md">
+                            {{ event.type }}
+                        </td>
+                        <td class="py-md px-md">{{ event.price | currency }}</td>
+                        <td class="py-md px-md">
+                            <span class="inline-flex items-center gap-1 px-xs py-0.5 rounded-full font-label-md text-label-md"
+                                [ngClass]="event.status === 'Activo' ? 'bg-success/10 text-success border border-success/20' : 'bg-surface-variant text-on-surface-variant border border-outline-variant'">
+                                <span class="w-1.5 h-1.5 rounded-full" [ngClass]="event.status === 'Activo' ? 'bg-success' : 'bg-on-surface-variant'"></span>
+                                {{ event.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    <tr *ngIf="events().length === 0 && !isLoading()">
+                        <td colspan="5" class="py-xl text-center text-on-surface-variant">
+                            No se encontraron eventos.
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="border-t border-outline-variant bg-surface px-md py-md flex items-center justify-center">
+            <button (click)="loadEvents()" [disabled]="isLoading()"
+                class="px-lg py-sm flex items-center justify-center gap-xs rounded-lg border border-outline-variant text-on-surface hover:bg-surface-container font-label-md transition-colors disabled:opacity-50">
+                <span class="material-symbols-outlined text-[18px]">refresh</span>
+                Cargar Más
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Container -->
+<ng-container *ngIf="isModalOpen()">
+    <app-create-event (close)="closeModal($event)"></app-create-event>
+</ng-container>

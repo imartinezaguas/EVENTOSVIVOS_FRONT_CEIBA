@@ -1,0 +1,74 @@
+    <!-- Main Content Canvas -->
+    <main class="flex-1 overflow-y-auto p-margin-mobile md:p-margin-desktop bg-surface-bright">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-xl gap-sm">
+            <div>
+                <h2 class="text-headline-lg font-headline-lg text-primary tracking-tight">Resumen</h2>
+                <p class="text-body-lg font-body-lg text-on-surface-variant mt-xs">Esto es lo que está sucediendo en todos tus eventos.</p>
+            </div>
+
+        </div>
+        <div class="w-full">
+            <!-- Próximos Eventos List -->
+            <div class="flex flex-col gap-md">
+                <div class="flex justify-between items-center mb-xs">
+                    <h3 class="text-title-lg font-title-lg text-on-surface">Próximos Eventos</h3>
+                    <a class="text-secondary font-label-md text-label-md hover:underline flex items-center gap-1 cursor-pointer"
+                        routerLink="/events/directory">
+                        Ver Todos <span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+                    </a>
+                </div>
+                @if (isLoading()) {
+                    <div class="text-center py-xl text-on-surface-variant flex flex-col items-center gap-2">
+                        <span class="material-symbols-outlined text-[32px] animate-spin">progress_activity</span>
+                        <span>Cargando eventos...</span>
+                    </div>
+                } @else if (events().length === 0) {
+                    <div class="text-center py-xl text-on-surface-variant bg-surface-container-lowest rounded-xl border border-dashed border-outline">
+                        No hay eventos próximos registrados.
+                    </div>
+                } @else {
+                    @for (event of events(); track event.id) {
+                    <div
+                        class="bg-surface-container-lowest p-md rounded-xl border border-outline-variant shadow-[0_1px_3px_rgba(0,0,0,0.05)] flex flex-col sm:flex-row gap-md items-start sm:items-center hover:border-outline transition-colors cursor-pointer group">
+                        <div class="w-full sm:w-24 h-24 sm:h-20 rounded-lg overflow-hidden flex-shrink-0 relative bg-surface-variant flex items-center justify-center">
+                            <span class="material-symbols-outlined text-[32px] text-on-surface-variant">festival</span>
+                            <div
+                                class="absolute top-1 left-1 bg-surface/90 backdrop-blur-sm px-2 py-1 rounded text-[10px] font-bold text-on-surface border border-outline-variant">
+                                {{ event.startDate | date:'MMM dd' | uppercase }}</div>
+                        </div>
+                        <div class="flex-1 flex flex-col gap-1 w-full">
+                            <div class="flex justify-between items-start">
+                                <h4 class="text-title-lg font-title-lg text-on-surface">{{ event.title }}</h4>
+                                <span
+                                    class="bg-tertiary-container/10 text-tertiary-container px-2 py-0.5 rounded text-[10px] font-bold tracking-wide uppercase border border-tertiary-container/20">
+                                    {{ event.price | currency }}</span>
+                            </div>
+                            <div class="flex items-center gap-4 text-body-md font-body-md text-on-surface-variant">
+                                @if (event.venue) {
+                                    <div class="flex items-center gap-1" [title]="event.venue.name + ', ' + event.venue.city">
+                                        <span class="material-symbols-outlined text-[14px]">location_on</span>
+                                        <span class="truncate max-w-[120px] sm:max-w-[200px]">{{ event.venue.name }}, {{ event.venue.city }}</span>
+                                    </div>
+                                }
+                                <div class="flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-[14px]">schedule</span>
+                                    <span>{{ event.startDate | date:'HH:mm' }}</span>
+                                </div>
+                            </div>
+                            <div class="mt-2 w-full max-w-md">
+                                <div class="flex justify-between text-[11px] font-medium mb-1">
+                                    <span class="text-on-surface-variant">Capacidad Máx</span>
+                                    <span class="text-secondary font-bold">{{ event.maxCapacity }}</span>
+                                </div>
+                                <div class="w-full bg-surface-variant rounded-full h-1">
+                                    <div class="bg-secondary h-1 rounded-full" style="width: 100%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    }
+                }
+            </div>
+        </div>
+        <div class="h-8"></div> <!-- Bottom padding -->
+    </main>

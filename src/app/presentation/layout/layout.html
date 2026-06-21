@@ -1,0 +1,60 @@
+<!-- SideNavBar (Desktop Only) -->
+<aside
+    class="hidden md:flex bg-surface-container-low flex-col h-full py-md px-sm docked left-0 w-64 border-r border-outline-variant flex-shrink-0 z-20">
+    <div class="flex items-center gap-sm px-sm mb-xl">
+        <div class="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-on-primary font-bold text-lg">
+            EV
+        </div>
+        <div>
+            <h1 class="text-headline-md font-headline-md text-primary tracking-tight">EventosVivos</h1>
+            <p class="text-label-md font-label-md text-on-surface-variant">Portal de Gestión</p>
+        </div>
+    </div>
+
+    <nav class="flex flex-col gap-xs flex-1">
+        <a routerLink="/" routerLinkActive="bg-secondary-container text-on-secondary-container" [routerLinkActiveOptions]="{exact: true}"
+            class="flex items-center gap-sm px-md py-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-variant transition-all rounded-lg cursor-pointer active:scale-95">
+            <span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+            <span class="font-label-md text-label-md font-semibold">Inicio</span>
+        </a>
+        <a routerLink="/events/directory" routerLinkActive="bg-surface-container-highest font-bold text-primary" class="w-full flex items-center gap-sm px-md py-sm rounded-lg text-on-surface hover:bg-surface-container transition-colors group">
+            <span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-primary transition-colors">event</span>
+            <span class="font-label-lg tracking-wide">Eventos</span>
+        </a>
+        
+        <a routerLink="/bookings" routerLinkActive="bg-surface-container-highest font-bold text-primary" class="w-full flex items-center gap-sm px-md py-sm rounded-lg text-on-surface hover:bg-surface-container transition-colors group">
+            <span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-primary transition-colors">book_online</span>
+            <span class="font-label-lg tracking-wide">Reservaciones</span>
+        </a>
+
+        <a routerLink="/reports" routerLinkActive="bg-surface-container-highest font-bold text-primary" class="w-full flex items-center gap-sm px-md py-sm rounded-lg text-on-surface hover:bg-surface-container transition-colors group">
+            <span class="material-symbols-outlined text-[20px] text-on-surface-variant group-hover:text-primary transition-colors">bar_chart</span>
+            <span class="font-label-lg tracking-wide">Reportes</span>
+        </a>
+    </nav>
+    <div class="mt-auto pt-lg border-t border-outline-variant">
+        <div class="flex items-center gap-sm px-sm">
+            <img class="w-8 h-8 rounded-full object-cover"
+                data-alt="A small circular avatar photo of a professional smiling administrative user in a corporate setting, bright lighting, high quality."
+                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCdmWLS03q8R8TJjuMivsqf16zqG-kbxYVUdQlyLvU8S3vKLRjNb9VRnCiXZ6hGmdLa7ih5_lV62jd-JNPxu1cvwFu91PGqcG2-N3Zl4W0mFzGeWMlglH0qNCFeN8Fd36oGJQJsnbOhL9mpp9cJ4XW0atRLkI8HzUv6kp342JraY-GIR_1rR6W8g_uYknw1qGQ5V1AbFtRvqNICr_jwJIcJnSpfq0VShwiQOS5rdO-1LfzjWex4OhvnvKicj7s68z8IEHmABLhlJ5Y" />
+            <div class="flex flex-col">
+                <span class="font-label-md text-label-md text-on-surface">Administrador</span>
+                <span class="font-body-md text-[10px] text-on-surface-variant">admin@eventosvivos.com</span>
+            </div>
+        </div>
+    </div>
+</aside>
+<div class="flex-1 flex flex-col h-full overflow-hidden relative">
+    <!-- TopNavBar -->
+    <header class="md:hidden bg-surface docked full-width top-0 z-10 border-b border-outline-variant shadow-sm h-16 flex items-center justify-between px-lg">
+        <div class="flex items-center gap-md">
+            <!-- Mobile Menu Trigger -->
+            <button
+                class="md:hidden text-on-surface-variant p-xs rounded-full hover:bg-surface-container-low transition-colors">
+                <span class="material-symbols-outlined">menu</span>
+            </button>
+        </div>
+    </header>
+    <!-- Contenido Dinámico de las Páginas -->
+    <router-outlet></router-outlet>
+</div>
